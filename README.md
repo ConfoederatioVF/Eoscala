@@ -255,7 +255,7 @@ Covariates are used for both consistent training and hindcasting.
 
 </details>
 
-<details>
+<details open>
   <summary><h3>Reconstructed System of National Accounts (rSNA)</h3></summary>
 
 Harmonised economic indicators between [BR Mitchell](https://link.springer.com/series/13993), [Global Collaboratory on Labour Relations](https://iisg.amsterdam/en/research/projects/global-collaboratory-on-the-history-of-labour-relations-1500-2000), and the [World Inequality Database](http://wid.world/).

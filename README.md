@@ -57,10 +57,34 @@ Percentage data is normalised from 0-1.
 - `LFPR/` - Labourforce Participation Rate (LFPR). Determines share of working-age cohorts active in the workforce
   - `lfpr_f_<year>.png` - Female LFPR
   - `lfpr_m_<year>.png` - Male LFPR
-- `national_accounts/` - Tabular modern national and subnational accounts from 1800AD onwards.
-  - **Note.** To procedurally generate `national_accounts/` rasters, you will require the usage of both the `admin_modern.js` and `wealth_income_WID.js` classes; whose configs can be modified to suit your purposes. This assumes the usage of [Vercengen](https://confoederatio.org/Vercengen/).
-  - `data/` - Raw data per ISO2 country in `.csv` form. Restricted to enumeration years.
-  - `metadata/` - Metadata containing variable names by subdivision and cohort indicator.
+- `national_accounts/` - Tabular modern national and subnational accounts from 1500-2026AD harmonised from [global-collaboratory](https://github.com/CAD-Preserves/global-collaboratory), [br-mitchell](https://github.com/CAD-Preserves/br-mitchell), and the World Inequality Database (WID). Source digitisations managed by [CAD-Preservés](https://github.com/CAD-Preserves).
+  - `admin_rSNA/` - Contains areal masks utilised for processing national accounts.
+    - `cities.geojson.gz`
+    - `lod0.geojson.gz`
+    - `lod1.geojson.gz`
+    - `registry.json` - Contains mappings from global-collaboratory, br-mitchell, and WID onto GeoJSON masks by ID.
+  - `config/` - Configuration files and human-readable names for national accounting indicators by dataset.
+  - `subadmin_tables/` - Contains subadministrative and municipal accounts by source.
+  - `tables/` - Harmonised tabular accounts, with the superset of br-mitchell, global-collaboratory, and WID representing target indicators.
+    - See [br-mitchell README.md](https://github.com/CAD-Preserves/br-mitchell/blob/main/README.md) for human-readable indicator names (A-J).
+    - Available stocks (A): A_AGE_SEX, A_CENSUS_POP, A_CITY_POP, A_INFANT_MORT, A_MIDYEAR_POP, A_MIGRATION, A_REGIONS_POP, A_VITAL_STATS
+    - Available stocks (B): B_ACTIVE_POP, B_DISPUTES, B_UNEMPLOYMENT, B_WAGES_AGRI, B_WAGES_IND
+    - Available stocks (C): C_AGRI_TRADE, C_BEVERAGES, C_COTTON_TOBACCO_RUBBER, C_CROP_AREA, C_CROP_OUTPUT, C_DAIRY, C_FISH, C_FRUIT, C_LIVESTOCK, C_MEAT_WOOL, C_OIL_CROPS, C_SUGAR, C_WINE, 
+    - Available stocks (D): D_ALUMINIUM, D_BEER, D_CHEMICALS, D_COAL, D_COTTON_TEXTILES, D_CRUDE_STEEL, D_ELECTRICITY, D_ENERGY_ORE_TRADE, D_IND_INDEX, D_IRON_ORE, D_METALS_ORES, D_MINERALS, D_MOTOR_VEHICLES, D_NATURAL_GAS, D_PETROLEUM, D_PIG_IRON, D_TIMBER_PULP, D_WOOL_LINEN_SYNTH
+    - Available stocks (E): E_COMMODITY_EXPORTS, E_TRADE_PARTNERS, E_TRADE_TOTALS
+    - Available stocks (F): F_AVIATION, F_BROADCASTING, F_INLAND_WATERWAYS, F_MOTOR_VEHICLES, F_POSTAL_TELEGRAPH, F_RAIL_FREIGHT, F_RAIL_LENGTH, F_RAIL_PASSENGERS, F_SHIPPING, F_TELEPHONES 
+    - Available stocks (G): G_BANKNOTES, G_COMMERCIAL_BANKS, G_GOV_EXPENDITURE, G_GOV_REVENUE, G_MONEY_SUPPLY, G_SAVINGS_BANKS
+    - Available stocks (GC): GC_LABOUR_REL, GC_OCCUPATIONS
+    - Available stocks (H): H_CONSUMER_PRICES, H_WHOLESALE_PRICES
+    - Available stocks (I): I_SCHOOLS, I_UNIVERSITIES
+    - Available stocks (J): J_BALANCE_OF_PAYMENTS, J_NATIONAL_ACCOUNTS, J_SECTOR_ORIGIN
+    - Available stocks (WID): WID_CARBON, WID_DINA, WID_INSTITUTIONAL, WID_WEALTH
+    - `catalog.json` - Structured metadata for all tables and indicators.
+    - `<stock>.json` - Target indicator, formatted as follows:
+      - `<stock>`: Object
+        - `<areal_mask>`: Object
+          - `<source_type>`: Array, where \[0\] is the year/date, \[1\] is the verbatim value, \[2\] is the harmonised value, and \[3\] is the unit.
+    - `wid_regions/` - Fallback indicators for total regions from 1800-2026AD. Contains a subset of indicators previously listed.
 - `professions/` - Share of employment by economic activity.
   - `percentage/` - Percentage data.  
     **Note.** Summing up percentages may result in figures >100% if including those `not_in_work`.
@@ -228,6 +252,69 @@ Covariates are used for both consistent training and hindcasting.
 - [HYDE 3.3 (LU)](https://landuse.sites.uu.nl/hyde-project/): `conv_rangeland`, `cropland`, `grazing`, `ir_norice`, `ir_rice`, `pasture`, `rangeland`, `rf_norice`, `rf_rice`, `shifting`, `tot_irri`, `tot_rainfed`, `tot_rice`, `uopp_`
 - [Velkscala 1.0](https://datavault.confoederatio.org/s/44Pfgt7ya8wE77b): `popc_`, `popd_`, `rurc_`, `urbc_`
 - [Eoscala 1.5](https://datavault.confoederatio.org/s/2Kytdej7ABpw4rr): `discretionary_income`, `disposable_income`, `gdp_nominal`, `gdp_pc`, `gdp_ppp`, `gdp_ppp_pc`, `net_income`, `net_wealth`
+
+</details>
+
+<details>
+  <summary>Reconstructed System of National Accounts (rSNA)</summary>
+
+Harmonised economic indicators between [BR Mitchell](https://link.springer.com/series/13993), [Global Collaboratory on Labour Relations](https://iisg.amsterdam/en/research/projects/global-collaboratory-on-the-history-of-labour-relations-1500-2000), and the [World Inequality Database](http://wid.world/).
+
+We are currently considering the inclusion of historical [social accounting matrices](https://escoe-website.s3.amazonaws.com/wp-content/uploads/2018/10/05153905/A-Programme-For-Growth-2-A-Social-Accounting-Matrix-For-1960.pdf).
+
+__Methodology:__
+
+Monetary, fiscal, and commodity units were standardised prior to merging first. Indicator order-of-precedence was defined as follows (merge-into order).
+
+Areal masks were harmonised to BR Mitchell via population-weighted fractional areal binning. National accounts in [Eoscala](https://github.com/ConfoederatioVF/Eoscala) are regressed separately.
+
+1. BR Mitchell (tabular indicators).
+2. World Inequality Database (tabular indicators).
+3. Global Collaboratory (tabular indicators).
+
+Monetary amounts were standardised to FY$2000 International Dollars.
+
+- Source code: [Github](https://github.com/ConfoederatioVF/Collation/tree/main/histmap/3.data_transform/rSNA_Eoscala) | [Projects](https://projects.confoederatio.org/Confoederatio/Collation/src/commit/39fe471b6c627ccc4827fd2b6be16f374f349e93/histmap/3.data_transform/rSNA_Eoscala)
+
+#### BR Mitchell
+
+Geospatialised indicators taken from BR Mitchell's [International Historical Statistics](https://link.springer.com/series/13993) (Vol. 1-3). Data runs up to ~2005AD due to publication date.
+
+See **Harmonised** for data extending up to today.
+
+__Methodology:__
+
+Scans taken via photograph and fed into computer vision pipelines. Output tables were then overseen manually by archivists and mapped onto areal province masks. Multiple province masks were joined together temporally to create areas contemporaneously referenced by BR Mitchell.
+
+The editions in our possession were published around 2003-2005, from deaccessioned British university copies (Durham, Birmingham), with the exception of the American edition.
+
+- Source code: [Github](https://github.com/CAD-Preserves/br-mitchell) | [Projects](https://projects.confoederatio.org/CAD-Preserves/br-mitchell)
+
+__Sources:__
+
+1. [BR Mitchell (2003), the Americas, 1750-2000](https://unesdoc.unesco.org/ark:/48223/pf0000133355)
+2. [BR Mitchell (2007), Africa, Asia and Oceania, 1750-2005](https://lawcat.berkeley.edu/record/211464)
+3. [BR Mitchell (2007), Europe, 1750-2005](https://link.springer.com/book/9780230005143)
+
+If you require the original copies in our possession, submit an inquest to [CAD-Preservés](mailto:vf@confoederatio.org).
+
+#### Global Collaboratory on Labour Relations
+
+Detailed labour statistics between 1500AD-2004AD for selected case countries. For global coverage of sectoral employment, please view **Eoscala (Professions)**.
+
+Data from [KNAW Humanities Cluster Data Collection](https://iisg.amsterdam/en/research/projects/global-collaboratory-on-the-history-of-labour-relations-1500-2000).
+
+__Methodology:__
+
+Harmonised profession categories were taken as agriculture, manufacturing, services, informal labour, not in work, and unclassified. A full sectoral mapping of professions is available from [sectoral_mapping.json](https://github.com/CAD-Preserves/global-collaboratory/blob/main/common/sectoral_mapping.json).
+
+Areal mask data was derived on a similar basis to BR Mitchell, via spatiotemporal partitioning.
+
+- Source code: [Github](https://github.com/CAD-Preserves/global-collaboratory) | [Projects](https://projects.confoederatio.org/CAD-Preserves/global-collaboratory)
+
+#### World Inequality Database
+
+Unique indicators from [World Inequality Database (WID)](http://wid.world/), with regional fallbacks where country-level data did not exist. Choropleth masks utilise an ISO2 mask derivation fitted to WID.
 
 </details>
 
